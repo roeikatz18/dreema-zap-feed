@@ -60,8 +60,9 @@ for (const p of products) {
     }
     const name = clean(`${title} ${opts.map(headOf).join(' ')}`, 120);
     const base = `${SITE}/products/${encodeURIComponent(p.handle)}`;
-    const withVar = `${base}?variant=${v.id}`;
-    const url = withVar.length <= 340 ? withVar : base;
+    const UTM = 'utm_source=zap&utm_medium=cpc'; // short on purpose: Zap limits URLs to 340 chars
+    const withVar = `${base}?variant=${v.id}&${UTM}`;
+    const url = [withVar, `${base}?${UTM}`, `${base}?variant=${v.id}`, base].find(u => u.length <= 340) || base;
     if (url.length > 340) { skipped++; continue; }
     const img = v.featured_image?.src || p.images[0]?.src || '';
     items.push({ url, name, model: clean(v.sku, 60), details: clean(p.body_html, 255), code: v.sku || String(v.id), price, ship: ship[0], days: ship[1], img, warranty: WARRANTY[p.product_type] || '12 חודשים', type: p.product_type });
