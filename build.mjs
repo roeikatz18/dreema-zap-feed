@@ -104,7 +104,7 @@ const toXml = list => {
 };
 const dir = OUT.replace(/[^/\\]+$/, '') || '.';
 fs.mkdirSync(dir, { recursive: true });
-fs.writeFileSync(OUT, toXml(items), 'utf8'); // everything in one file (kept for reference)
+fs.writeFileSync(OUT, toXml(items.filter(i => CATS[i.type])), 'utf8'); // everything in one file (kept for reference)
 const groups = {};
 const unknown = new Set();
 for (const i of items) {
@@ -112,7 +112,8 @@ for (const i of items) {
   if (!c) { unknown.add(i.type); continue; }
   (groups[c[0]] ??= { label: c[1], list: [] }).list.push(i);
 }
-if (unknown.size) throw new Error('Unmapped product types: ' + [...unknown].join(', '));
+// product types not in CATS (e.g. reading pillow, Roei 7.12.2026) are left out of the feed instead of failing the build
+if (unknown.size) console.warn('Left out of feed, unmapped product types: ' + [...unknown].join(', '));
 fs.mkdirSync(dir + 'cat', { recursive: true });
 const rows = [];
 for (const [slug, g] of Object.entries(groups)) {
